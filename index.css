@@ -1,0 +1,29 @@
+:root {
+  --bg-color: #fff5f8;
+  --text-color: #4a154b;
+  --text-muted: #835c85;
+  --primary-color: #ff66b2;
+  --primary-hover: #e64d99; 
+  --card-bg: #ffffff;
+  --border-color: #ffccd9;
+  --success: #10b981;
+  --error: #ef4444;
+  --shadow: 0 4px 6px -1px rgba(255, 102, 178, 0.15), 0 2px 4px -1px rgba(255, 102, 178, 0.1);
+  --shadow-hover: 0 10px 15px -3px rgba(255, 102, 178, 0.25), 0 4px 6px -2px rgba(255, 102, 178, 0.15);
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}

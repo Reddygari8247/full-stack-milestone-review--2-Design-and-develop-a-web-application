@@ -1,0 +1,51 @@
+{
+  "events": [
+    {
+      "id": "1",
+      "eventName": "AI & Robotics Workshop",
+      "department": "Computer Science",
+      "dateTime": "May 10, 2026, 10:00 AM",
+      "venue": "Main Auditorium",
+      "ticketPrice": 200,
+      "availableTickets": 96,
+      "totalTickets": 150
+    },
+    {
+      "id": "2",
+      "eventName": "Cybersecurity Seminar",
+      "department": "Information Technology",
+      "dateTime": "Jun 15, 2026, 02:00 PM",
+      "venue": "Seminar Hall B",
+      "ticketPrice": 150,
+      "availableTickets": 50,
+      "totalTickets": 80
+    },
+    {
+      "id": "3",
+      "eventName": "IoT Innovation Fest",
+      "department": "Electronics & Comm.",
+      "dateTime": "Aug 20, 2026, 09:30 AM",
+      "venue": "Tech Park",
+      "ticketPrice": 300,
+      "availableTickets": 200,
+      "totalTickets": 250
+    }
+  ],
+  "users": [
+    {
+      "name": "dinesh ",
+      "email": "vtu24874@veltech.edu.in",
+      "department": "information technology",
+      "password": "123456",
+      "id": "07eaQiyBOek"
+    },
+    {
+      "name": "dinesh ",
+      "email": "vtu25031@veltech.edu.in",
+      "department": "information technology",
+      "password": "123456",
+      "id": "60BJuAg_0po"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

@@ -1,0 +1,371 @@
+g<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Ticket Booking - Standalone Demo</title>
+    
+    <!-- Load React, ReactDOM, and Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --error: #EF4444;
+            --success: #10B981;
+            --border-color: #E5E7EB;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .app-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, var(--primary-color), #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 20px 0;
+        }
+
+        .app-header h1 { font-size: 2.8rem; margin: 0; }
+        
+        .app-main {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .app-main { flex-direction: row; align-items: flex-start; }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            flex: 1;
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 12px;
+            display: inline-block;
+        }
+
+        .details-item { display: flex; align-items: center; margin-bottom: 16px; font-size: 1.1rem; }
+        .details-label { width: 140px; color: var(--text-muted); font-weight: 500; }
+        .details-value { font-weight: 600; }
+
+        .ticket-count {
+            padding: 12px;
+            background-color: #EEF2FF;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .ticket-count.sold-out { background-color: #FEF2F2; border-left-color: var(--error); color: var(--error); }
+
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.95rem; font-weight: 500; margin-bottom: 8px; }
+        .form-group input { padding: 14px; border: 1.5px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1rem; }
+        .form-group input.error-input { border-color: var(--error); }
+        .error-text { color: var(--error); font-size: 0.85rem; margin-top: 6px; font-weight: 500; }
+
+        .form-actions { display: flex; gap: 12px; margin-top: 30px; }
+        .btn { padding: 14px 24px; border-radius: 8px; font-weight: 600; font-size: 1rem; border: none; cursor: pointer; text-align: center; font-family: inherit; }
+        .btn-primary { background-color: var(--primary-color); color: white; flex: 2; }
+        .btn-primary:disabled { background-color: var(--text-muted); cursor: not-allowed; }
+        .btn-secondary { background-color: white; border: 1px solid var(--border-color); flex: 1; }
+
+        .confirmation-card { text-align: center; }
+        .success-icon { font-size: 4rem; }
+        .confirmation-card h2 { color: var(--success); border: none; }
+        .confirmation-details { background-color: #ECFDF5; border: 1px dashed var(--success); border-radius: 12px; padding: 24px; text-align: left; margin-bottom: 20px; }
+        .confirmation-details p { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(16, 185, 129, 0.2); margin: 0; }
+        .confirmation-details p:last-child { border: none; font-size: 1.2rem; font-weight: 700; color: var(--success); margin-top: 8px; }
+
+        .verification-code-box { margin: 20px auto; padding: 20px; border: 2px dashed var(--primary-color); border-radius: 16px; max-width: 300px; text-align: center; }
+        .qr-code-placeholder { width: 150px; height: 150px; margin: 0 auto 15px; background: white; padding: 10px; border-radius: 8px; position: relative; }
+        .qr-inner { width: 100%; height: 100%; background: linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000); background-size: 10px 10px; background-position: 0 0, 5px 5px; position: relative; }
+        .qr-corner { position: absolute; width: 30px; height: 30px; background: white; border: 4px solid black; }
+        .top-left { top: 0; left: 0; }
+        .top-right { top: 0; right: 0; }
+        .bottom-left { bottom: 0; left: 0; }
+        .qr-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; background: var(--primary-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .qr-center::after { content: 'V'; color: white; font-weight: bold; font-size: 1.5rem; }
+        .scan-instruction { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .trx-code { font-size: 1.4rem; font-weight: 800; color: var(--text-main); letter-spacing: 3px; background: var(--bg-color); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- EventDetails Component ---
+        function EventDetails({ eventDetails, availableTickets }) {
+            return (
+                <div className="card">
+                    <h2>Event Information</h2>
+                    <div>
+                        <div className="details-item"><span className="details-label">Event Name</span><span className="details-value">{eventDetails.eventName}</span></div>
+                        <div className="details-item"><span className="details-label">Department</span><span className="details-value">{eventDetails.department}</span></div>
+                        <div className="details-item"><span className="details-label">Date & Time</span><span className="details-value">{eventDetails.dateTime}</span></div>
+                        <div className="details-item"><span className="details-label">Venue</span><span className="details-value">{eventDetails.venue}</span></div>
+                        <div className="details-item"><span className="details-label">Ticket Price</span><span className="details-value">{eventDetails.ticketPrice} INR</span></div>
+                        <div className={`ticket-count ${availableTickets === 0 ? 'sold-out' : ''}`} style={{marginTop: '10px'}}>
+                            <span className="details-label" style={{width: 'auto', marginRight: '10px'}}>Available Tickets:</span>
+                            <span className="details-value">{availableTickets}</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- BookingForm Component ---
+        function BookingForm({ ticketPrice, availableTickets, onBook, eventName }) {
+            const initialState = { name: '', email: '', department: '', tickets: '' };
+            const [formData, setFormData] = useState(initialState);
+            const [errors, setErrors] = useState({});
+            const [confirmation, setConfirmation] = useState(null);
+
+            const validate = () => {
+                let temp = {};
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                
+                if (!formData.name.trim()) temp.name = "Name is required";
+                if (!formData.email.trim()) temp.email = "Email is required";
+                else if (!emailRegex.test(formData.email)) temp.email = "Invalid email";
+                if (!formData.department.trim()) temp.department = "Department is required";
+                
+                const t = parseInt(formData.tickets, 10);
+                if (!formData.tickets) temp.tickets = "Tickets required";
+                else if (isNaN(t) || t <= 0) temp.tickets = "Must be positive";
+                else if (t > availableTickets) temp.tickets = `Only ${availableTickets} left`;
+
+                setErrors(temp);
+                return Object.keys(temp).length === 0;
+            };
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData({ ...formData, [name]: value });
+                if (errors[name]) setErrors({ ...errors, [name]: null });
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (validate()) {
+                    const t = parseInt(formData.tickets, 10);
+                    onBook(t);
+                    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                    let trxId = 'TRX-';
+                    for (let i = 0; i < 8; i++) trxId += chars.charAt(Math.floor(Math.random() * chars.length));
+                    
+                    setConfirmation({
+                        name: formData.name, eventName: eventName, 
+                        tickets: t, total: t * ticketPrice, trxId: trxId
+                    });
+                }
+            };
+
+            const handleReset = () => { setFormData(initialState); setErrors({}); setConfirmation(null); };
+
+            if (confirmation) {
+                return (
+                    <div className="card confirmation-card">
+                        <div className="success-icon">🎉</div>
+                        <h2>Booking Successful!</h2>
+                        
+                        <div className="verification-code-box">
+                            <img 
+                                src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(confirmation.trxId)}`} 
+                                alt="QR Code"
+                                style={{ margin: '0 auto 15px', display: 'block', borderRadius: '8px', padding: '10px', background: 'white', border: '1px solid #e5e7eb' }}
+                            />
+                            <p className="scan-instruction">Show this Verification Code at the venue</p>
+                            <div className="trx-code">{confirmation.trxId}</div>
+                        </div>
+
+                        <div className="confirmation-details">
+                            <p><span>Event:</span> <span>{confirmation.eventName}</span></p>
+                            <p><span>Tickets Booked:</span> <span>{confirmation.tickets}</span></p>
+                            <p><span>Total Amount:</span> <span>{confirmation.total} INR</span></p>
+                        </div>
+                        <button className="btn btn-primary" onClick={handleReset}>Book Another</button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="card">
+                    <h2>Book Your Ticket</h2>
+                    <form onSubmit={handleSubmit} noValidate>
+                        <div className="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="name" value={formData.name} onChange={handleChange} className={errors.name ? "error-input" : ""} placeholder="AKSHAY REDDY" />
+                            {errors.name && <span className="error-text">{errors.name}</span>}
+                        </div>
+                        <div className="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" value={formData.email} onChange={handleChange} className={errors.email ? "error-input" : ""} />
+                            {errors.email && <span className="error-text">{errors.email}</span>}
+                        </div>
+                        <div className="form-group">
+                            <label>Department</label>
+                            <input type="text" name="department" value={formData.department} onChange={handleChange} className={errors.department ? "error-input" : ""} />
+                            {errors.department && <span className="error-text">{errors.department}</span>}
+                        </div>
+                        <div className="form-group">
+                            <label>Number of Tickets</label>
+                            <input type="number" name="tickets" value={formData.tickets} onChange={handleChange} className={errors.tickets ? "error-input" : ""} />
+                            {errors.tickets && <span className="error-text">{errors.tickets}</span>}
+                        </div>
+                        <div className="form-actions">
+                            <button type="submit" className="btn btn-primary" disabled={availableTickets === 0}>
+                                {availableTickets === 0 ? "Sold Out" : "Book Tickets"}
+                            </button>
+                            <button type="button" className="btn btn-secondary" onClick={handleReset}>Reset</button>
+                        </div>
+                    </form>
+                </div>
+            );
+        }
+
+        // --- Scanner Simulation Component ---
+        function ScannerSimulation() {
+            const [scanId, setScanId] = useState('');
+            const [scanResult, setScanResult] = useState(null);
+
+            const handleScan = () => {
+                if (scanId.trim()) {
+                    setScanResult({ success: true, msg: `Access Granted! Tickets verified for ID: ${scanId}` });
+                } else {
+                    setScanResult({ success: false, msg: `Please enter a valid Transaction ID` });
+                }
+            };
+
+            const resetScan = () => {
+                setScanResult(null);
+                setScanId('');
+            };
+
+            return (
+                <div className="card" style={{ textAlign: 'center', marginTop: '30px' }}>
+                    <h2>📷 QR Scanner (Simulation)</h2>
+                    <p style={{ color: 'var(--text-muted)', marginBottom: '20px', fontSize: '0.9rem' }}>Scan or Enter TRX ID to verify tickets</p>
+                    
+                    {scanResult && scanResult.success ? (
+                        <div>
+                            <div style={{ marginBottom: '20px' }}>
+                                <img 
+                                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(scanId)}`} 
+                                    alt="Generated QR Code" 
+                                    style={{ border: '4px solid white', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', background: 'white' }}
+                                />
+                            </div>
+                            <div style={{
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                border: '1px solid rgba(16, 185, 129, 0.3)',
+                                color: 'var(--success)',
+                                padding: '15px',
+                                borderRadius: '8px',
+                                marginBottom: '20px'
+                            }}>
+                                ✅ {scanResult.msg}
+                            </div>
+                            <button className="btn btn-secondary" onClick={resetScan} style={{ width: '100%' }}>
+                                Scan Another Ticket
+                            </button>
+                        </div>
+                    ) : (
+                        <React.Fragment>
+                            <div className="form-group" style={{ textAlign: 'left' }}>
+                                <input 
+                                    type="text" 
+                                    value={scanId} 
+                                    onChange={(e) => setScanId(e.target.value)} 
+                                    placeholder="TANFH8T32101"
+                                    style={{ textAlign: 'center', letterSpacing: '2px' }}
+                                />
+                            </div>
+
+                            <button className="btn btn-primary" onClick={handleScan} style={{ width: '100%', marginBottom: '20px' }}>
+                                Scan Ticket
+                            </button>
+
+                            {scanResult && !scanResult.success && (
+                                <div style={{
+                                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                                    color: 'var(--error)',
+                                    padding: '15px',
+                                    borderRadius: '8px'
+                                }}>
+                                    ❌ {scanResult.msg}
+                                </div>
+                            )}
+                        </React.Fragment>
+                    )}
+                </div>
+            );
+        }
+
+        // --- App Main Container ---
+        function App() {
+            const [availableTickets, setAvailableTickets] = useState(100);
+            const eventDetails = {
+                eventName: "Tech Fest 2026", department: "Computer Science",
+                dateTime: "May 10, 2026, 10:00 AM", venue: "Main Auditorium", ticketPrice: 200
+            };
+
+            return (
+                <div className="app-container">
+                    <header className="app-header"><h1>Internal Department Event Ticket Booking</h1></header>
+                    <main className="app-main">
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                            <EventDetails eventDetails={eventDetails} availableTickets={availableTickets} />
+                            <ScannerSimulation />
+                        </div>
+                        <BookingForm ticketPrice={eventDetails.ticketPrice} availableTickets={availableTickets} 
+                                     onBook={n => setAvailableTickets(p => p - n)} eventName={eventDetails.eventName} />
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
